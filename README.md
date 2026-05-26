@@ -1,112 +1,137 @@
-# Spring Boot Microservices
-This repository contains the latest source code of the spring-boot-microservices tutorial
+# Real-Time Payment Event Processing Platform
 
-You can watch the tutorial on Youtube [here](https://youtu.be/yn_stY3HCr8?si=EjrBEUl0P-bzSWRG)
+A distributed microservices system designed for event-driven payment workflows, built with Spring Boot, Apache Kafka, and deployed on Kubernetes. The platform supports concurrent transaction processing, retry mechanisms, and full observability through a modern monitoring stack.
 
 ## Services Overview
 
-- Product Service
-- Order Service
-- Inventory Service
-- Notification Service
-- API Gateway using Spring Cloud Gateway MVC
-- Shop Frontend using Angular 18
+- **Payment Service** — Core payment processing and event publishing
+- **Order Service** — Order lifecycle management and state transitions
+- **Inventory Service** — Stock validation and reservation workflows
+- **Notification Service** — Async event-driven alerts and confirmations
+- **API Gateway** — Unified entry point using Spring Cloud Gateway MVC
+- **Shop Frontend** — Angular 18 based client interface
 
 ## Tech Stack
 
-The technologies used in this project are:
-
-- Spring Boot
-- Angular
-- Mongo DB
-- MySQL
-- Kafka
-- Keycloak
-- Test Containers with Wiremock
-- Grafana Stack (Prometheus, Grafana, Loki and Tempo)
-- API Gateway using Spring Cloud Gateway MVC
-- Kubernetes
-
+| Layer | Technology |
+|---|---|
+| Backend | Spring Boot (Java 21) |
+| Frontend | Angular 18 |
+| Messaging | Apache Kafka |
+| Databases | MongoDB, MySQL |
+| Auth | Keycloak |
+| Testing | Testcontainers, WireMock |
+| Observability | Prometheus, Grafana, Loki, Tempo |
+| Container Orchestration | Kubernetes (Kind) |
+| API Gateway | Spring Cloud Gateway MVC |
 
 ## Application Architecture
-![image](https://github.com/user-attachments/assets/d4ef38bd-8ae5-4cc7-9ac5-7a8e5ec3c969)
 
-## How to run the frontend application
+![Architecture Diagram](https://github.com/user-attachments/assets/d4ef38bd-8ae5-4cc7-9ac5-7a8e5ec3c969)
 
-Make sure you have the following installed on your machine:
+## Getting Started
 
-- Node.js
-- NPM
-- Angular CLI
+### Prerequisites
 
-Run the following commands to start the frontend application
+| Tool | Version |
+|---|---|
+| Java | 21+ |
+| Node.js + NPM | Latest LTS |
+| Angular CLI | Latest |
+| Docker | Latest |
+| Kind | [Install guide](https://kind.sigs.k8s.io/docs/user/quick-start/#installation) |
+
+---
+
+## Frontend Setup
 
 ```shell
 cd frontend
 npm install
 npm run start
 ```
-## How to build the backend services
 
-Run the following command to build and package the backend services into a docker container
+---
+
+## Backend Setup
+
+### 1. Build & Package Services
+
+Build all backend services into Docker images and push to Docker Hub:
 
 ```shell
-mvn spring-boot:build-image -DdockerPassword=<your-docker-account-password>
+mvn spring-boot:build-image -DdockerPassword=<your-docker-password>
 ```
 
-The above command will build and package the services into a docker container and push it to your docker hub account.
+### 2. Start Kind Cluster
 
-## How to run the backend services
-
-Make sure you have the following installed on your machine:
-
-- Java 21
-- Docker
-- Kind Cluster - https://kind.sigs.k8s.io/docs/user/quick-start/#installation
-
-### Start Kind Cluster
-    
-Run the k8s/kind/create-kind-cluster.sh script to create the kind Kubernetes cluster
+Create the local Kubernetes cluster and pre-load required images:
 
 ```shell
 ./k8s/kind/create-kind-cluster.sh
 ```
-This will create a kind cluster and pre-load all the required docker images into the cluster, this will save you time downloading the images when you deploy the application.
 
-### Deploy the infrastructure
+### 3. Deploy Infrastructure
 
-Run the k8s/manisfests/infrastructure.yaml file to deploy the infrastructure
+Deploy supporting infrastructure (Kafka, Keycloak, databases, monitoring):
 
 ```shell
 kubectl apply -f k8s/manifests/infrastructure.yaml
 ```
 
-### Deploy the services
+### 4. Deploy Services
 
-Run the k8s/manifests/applications.yaml file to deploy the services
+Deploy all microservices:
 
 ```shell
 kubectl apply -f k8s/manifests/applications.yaml
 ```
 
-### Access the API Gateway
+---
 
-To access the API Gateway, you need to port-forward the gateway service to your local machine
+## Accessing Services
+
+### API Gateway
 
 ```shell
 kubectl port-forward svc/gateway-service 9000:9000
 ```
 
-### Access the Keycloak Admin Console
-To access the Keycloak admin console, you need to port-forward the keycloak service to your local machine
+→ Available at `http://localhost:9000`
+
+### Keycloak Admin Console
 
 ```shell
 kubectl port-forward svc/keycloak 8080:8080
 ```
 
-### Access the Grafana Dashboards
-To access the Grafana dashboards, you need to port-forward the grafana service to your local machine
+→ Available at `http://localhost:8080`
+
+### Grafana Dashboards
 
 ```shell
 kubectl port-forward svc/grafana 3000:3000
 ```
+
+→ Available at `http://localhost:3000`
+
+---
+
+## Observability
+
+The platform includes a full Grafana observability stack:
+
+- **Prometheus** — Metrics scraping and alerting
+- **Grafana** — Dashboards and visualization
+- **Loki** — Structured log aggregation
+- **Tempo** — Distributed tracing across services
+
+---
+
+## Project Highlights
+
+- Event-driven architecture using Kafka for reliable, decoupled payment workflows
+- Retry and dead-letter queue mechanisms for fault-tolerant transaction processing
+- Integration testing with Testcontainers and WireMock for realistic service mocking
+- Kubernetes-native deployment with Kind for local cluster simulation
+- End-to-end observability with logs, metrics, and traces correlated via Grafana stack
